@@ -20,7 +20,7 @@ class HomeScreen extends StatelessWidget {
           // القائمة الرئيسية للمحادثات
           Expanded(
             child: ListView.builder(
-              // استخدام البيانات من الكلاس الذي أرسلته
+              // استخدام البيانات من الكلاس اللي  أرسلته
               itemCount: HeroInfo.items.length,
               itemBuilder: (context, index) {
                 // تمرير بيانات كل محادثة إلى ويدجيت ChatTile
@@ -148,7 +148,7 @@ class ChatTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            hero.title.trim(), // إزالة المسافات الزائدة
+            hero.title.trim(),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           Text(
@@ -180,9 +180,7 @@ class ChatTile extends StatelessWidget {
         ],
       ),
 
-      onTap: () {
-        print('Opening chat with ${hero.title.trim()}');
-      },
+      onTap: () {},
     );
   }
 }
