@@ -33,9 +33,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // -----------------------------------------------------------------
   // Widgets Helper Functions
-  // -----------------------------------------------------------------
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
@@ -52,7 +50,7 @@ class HomeScreen extends StatelessWidget {
           fontSize: 28,
           fontWeight: FontWeight.bold,
         ),
-        textDirection: TextDirection.rtl, // لضبط اتجاه النص إذا كان التطبيق RTL
+        textDirection: TextDirection.rtl,
       ),
       actions: [
         IconButton(
@@ -72,7 +70,7 @@ class HomeScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(25.0),
         ),
         child: const TextField(
-          textAlign: TextAlign.right, // لضبط محاذاة الكتابة داخل حقل البحث
+          textAlign: TextAlign.right,
           decoration: InputDecoration(
             hintText: 'اسأل Meta AI أو ابحث',
             hintStyle: TextStyle(fontSize: 14),
@@ -130,10 +128,6 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------
-// ويدجيت ChatTile لتمثيل صف المحادثة
-// -----------------------------------------------------------------
-
 class ChatTile extends StatelessWidget {
   final HeroInfo hero;
 
@@ -141,20 +135,15 @@ class ChatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // يمكنك هنا إضافة منطق لتحديد الحدود الخضراء، والوقت، وعداد الرسائل
-    // سنستخدم قيم ثابتة مؤقتة للمحاكاة
     final bool hasUnread = hero.title == 'محمد '; // مثال على غير مقروء
     final String lastTime = '09:41 PM'; // وقت وهمي
 
     return ListTile(
-      // الصورة الشخصية
       leading: CircleAvatar(
         radius: 28,
-        // يجب أن تكون الصور موجودة فعلاً في مجلد assets/
         backgroundImage: AssetImage(hero.image),
       ),
 
-      // اسم المستخدم والرسالة
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -175,13 +164,12 @@ class ChatTile extends StatelessWidget {
 
       subtitle: Row(
         children: [
-          // محاكاة رمز حالة القراءة (صحين أزرق)
           const Icon(Icons.done_all, color: Colors.blue, size: 16),
           const SizedBox(width: 4),
 
           Expanded(
             child: Text(
-              hero.subtitle.trim(), // إزالة المسافات الزائدة
+              hero.subtitle.trim(),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: hasUnread ? Colors.black : Colors.grey[600],
@@ -193,7 +181,6 @@ class ChatTile extends StatelessWidget {
       ),
 
       onTap: () {
-        // إجراء عند الضغط لفتح المحادثة
         print('Opening chat with ${hero.title.trim()}');
       },
     );
