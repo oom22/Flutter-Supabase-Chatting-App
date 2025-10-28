@@ -19,9 +19,6 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: LoginInScreen(),
-      debugShowCheckedModeBanner: false,
-    );
+    return MaterialApp(home: SignUpScreen(), debugShowCheckedModeBanner: false);
   }
 }
