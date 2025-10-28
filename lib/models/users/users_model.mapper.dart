@@ -25,7 +25,7 @@ class UsersMapper extends ClassMapperBase<Users> {
   static const Field<Users, String> _f$id = Field('id', _$id);
   static String _$username(Users v) => v.username;
   static const Field<Users, String> _f$username = Field('username', _$username);
-  static String _$avatar_url(Users v) => v.avatar_url;
+  static String _$avatar_url(Users v) => v.avatar_url!;
   static const Field<Users, String> _f$avatar_url = Field(
     'avatar_url',
     _$avatar_url,

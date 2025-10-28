@@ -7,7 +7,7 @@ part 'users_model.mapper.dart';
 class Users with UsersMappable {
   final String id; //uuid
   final String username;
-  final String avatar_url;
+  String? avatar_url;
   final DateTime created_at;
 
   Users(this.id, this.username, this.avatar_url, this.created_at);
