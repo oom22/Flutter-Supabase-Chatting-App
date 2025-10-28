@@ -14,6 +14,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       try {
         final userId = _supabase.auth.currentUser?.id;
 
+        if (userId == null) {
+          emit(ChatLoaded([]));
+          return;
+        }
 
         final privateChats = await _supabase
             .from('messages')
