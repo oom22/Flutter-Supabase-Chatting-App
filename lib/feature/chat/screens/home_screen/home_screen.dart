@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:sao/common/fake_data.dart';
-import 'package:sao/feature/chat/screens/home_screen/widgets/hero_details.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sao/feature/chat/bloc/chat_bloc.dart';
 import 'package:sao/feature/chat/screens/home_screen/widgets/chat_tile.dart';
 import 'package:sao/feature/chat/screens/home_screen/widgets/helper_functions.dart';
 
@@ -9,28 +9,57 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: buildAppBar(),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          buildSearchBar(),
-          buildFilterTabs(),
+    return BlocProvider(
+      create: (context) {
+        final bloc = ChatBloc();
+        bloc.add(LoadChatsEvent());
+        return bloc;
+      },
+      child: Scaffold(
+        appBar: buildAppBar(),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            buildSearchBar(),
+            buildFilterTabs(),
 
-          const Divider(height: 1),
+             Divider(height: 1),
 
-          // القائمة الرئيسية للمحادثات
-          Expanded(
-            child: ListView.builder(
-              // استخدام البيانات من الكلاس اللي  أرسلته
-              itemCount: HeroInfo.items.length,
-              itemBuilder: (context, index) {
-                // تمرير بيانات كل محادثة إلى ويدجيت ChatTile
-                return ChatTile(hero: HeroInfo.items[index]);
-              },
+            Expanded(
+              child: BlocBuilder<ChatBloc, ChatState>(
+                builder: (context, state) {
+                  if (state is ChatLoading) {
+                    return Center(child: CircularProgressIndicator());
+                  }
+                  
+                  if (state is ChatError) {
+                    return Center(child: Text('خطأ: ${state.message}'));
+                  }
+                  
+                  if (state is ChatLoaded) {
+                    if (state.chats.isEmpty) {
+                      return Center(child: Text('لا توجد محادثات'));
+                    }
+                    
+                    return ListView.builder(
+                      itemCount: state.chats.length,
+                      itemBuilder: (context, index) {
+                        final chat = state.chats[index];
+                        return ListTile(
+                          leading: CircleAvatar(child: Icon(Icons.person)),
+                          title: Text('محادثة ${index + 1}'),
+                          subtitle: Text('آخر رسالة...'),
+                        );
+                      },
+                    );
+                  }
+                  
+                  return Center(child: Text('لا توجد بيانات'));
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
