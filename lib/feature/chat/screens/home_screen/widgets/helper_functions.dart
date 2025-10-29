@@ -45,7 +45,7 @@ Widget buildSearchBar() {
             textAlign: TextAlign.right,
             textInputAction: TextInputAction.search,
             decoration: const InputDecoration(
-              hintText: 'اسأل Meta AI أو ابحث',
+              hintText: 'أبحث عن أنيس',
               hintStyle: TextStyle(fontSize: 14),
               prefixIcon: Icon(Icons.search, color: Colors.grey),
               border: InputBorder.none,
