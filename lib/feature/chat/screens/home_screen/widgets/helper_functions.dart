@@ -30,7 +30,7 @@ PreferredSizeWidget buildAppBar() {
 
 Widget buildSearchBar() {
   return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+    padding: const EdgeInsets.all(16),
     child: Container(
       decoration: BoxDecoration(
         color: Colors.grey[200],
@@ -38,8 +38,9 @@ Widget buildSearchBar() {
       ),
       child: Builder(builder: (context) {
         final supabase = Supabase.instance.client;
-        final myId = supabase.auth.currentUser?.id;
+        final controller = TextEditingController();
         return TextField(
+          controller: controller,
           textAlign: TextAlign.right,
           textInputAction: TextInputAction.search,
           decoration: const InputDecoration(
@@ -51,6 +52,7 @@ Widget buildSearchBar() {
           ),
           onSubmitted: (value) async {
             final q = value.trim();
+            controller.clear();
             if (q.isEmpty) return;
             try {
               final data = await supabase
@@ -65,9 +67,7 @@ Widget buildSearchBar() {
                 );
                 return;
               }
-            
 
-             
               showModalBottomSheet(
                 context: context,
                 builder: (_) {
