@@ -48,9 +48,9 @@ class HomeScreen extends StatelessWidget {
                         return ListTile(
                           leading: CircleAvatar(child: Icon(Icons.person)),
                           title: Text(
-                            'محادثة ${state.chats[index]["sender_id"]["username"]}',
+                            'محادثة ${state.chats[index]["peerUsername"]}',
                           ),
-                          subtitle: Text(state.chats[index]["content"]),
+                          subtitle: Text(state.chats[index]["lastContent"]),
                         );
                       },
                     );
