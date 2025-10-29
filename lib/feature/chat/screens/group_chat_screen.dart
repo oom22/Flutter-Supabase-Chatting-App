@@ -42,15 +42,15 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     try {
       await _supabase.from('messages').insert({
         'sender_id': _myId,
-        'receiver_id': null,        // group message → no direct receiver
+        'receiver_id': null, // group message → no direct receiver
         'group_id': widget.groupId, // target group
         'content': text,
       });
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to send: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to send: $e')));
     }
   }
 
@@ -59,8 +59,8 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     final stream = _supabase
         .from('messages')
         .stream(primaryKey: ['id'])
-        .eq('group_id', widget.groupId) // only this group's messages
-        .order('created_at');           // ascending
+        .eq('group_id', widget.groupId)
+        .order('created_at');
 
     return Scaffold(
       appBar: AppBar(
@@ -68,10 +68,14 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
         title: Row(
           children: [
             CircleAvatar(
-              backgroundImage: (widget.groupAvatarUrl != null && widget.groupAvatarUrl!.isNotEmpty)
+              backgroundImage:
+                  (widget.groupAvatarUrl != null &&
+                      widget.groupAvatarUrl!.isNotEmpty)
                   ? NetworkImage(widget.groupAvatarUrl!)
                   : null,
-              child: (widget.groupAvatarUrl == null || widget.groupAvatarUrl!.isEmpty)
+              child:
+                  (widget.groupAvatarUrl == null ||
+                      widget.groupAvatarUrl!.isEmpty)
                   ? const Icon(Icons.groups)
                   : null,
             ),
@@ -91,36 +95,52 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                 }
 
                 final messages = List<Map<String, dynamic>>.from(snap.data!)
-                  ..sort((a, b) =>
-                      DateTime.parse(a['created_at']).compareTo(DateTime.parse(b['created_at'])));
+                  ..sort(
+                    (a, b) => DateTime.parse(
+                      a['created_at'],
+                    ).compareTo(DateTime.parse(b['created_at'])),
+                  );
 
                 if (messages.isEmpty) {
                   return const Center(child: Text('ابدأ المحادثة الآن 🙂'));
                 }
 
                 return ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 12,
+                  ),
                   itemCount: messages.length,
                   itemBuilder: (context, i) {
                     final m = messages[i];
-                    final isMe = m['sender_id'] == _myId;
+                    final bool isMe = m['sender_id'] == _myId;
 
-                    final dt = DateTime.tryParse(m['created_at']?.toString() ?? '') ?? DateTime.now();
+                    final dt =
+                        DateTime.tryParse(m['created_at']?.toString() ?? '') ??
+                        DateTime.now();
                     final h12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-                    final time = '${h12.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')} ${dt.hour >= 12 ? 'PM' : 'AM'}';
+                    final time =
+                        '${h12.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')} ${dt.hour >= 12 ? 'PM' : 'AM'}';
 
-                    // Minimal sender label for non-me messages (you can replace with username lookup if you have it)
+                    // Minimal sender label (replace with username lookup if you need)
                     final senderLabel = isMe
                         ? 'أنت'
                         : (m['sender_id']?.toString().substring(0, 6) ?? 'عضو');
 
                     return Align(
-                      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+                      alignment: isMe
+                          ? Alignment.centerRight
+                          : Alignment.centerLeft,
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.of(context).size.width * 0.75,
+                        ),
                         child: Container(
                           margin: const EdgeInsets.symmetric(vertical: 4),
-                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 8,
+                            horizontal: 12,
+                          ),
                           decoration: BoxDecoration(
                             color: isMe ? Colors.blue : const Color(0xFFEFEFEF),
                             borderRadius: BorderRadius.only(
@@ -131,7 +151,9 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                             ),
                           ),
                           child: Column(
-                            crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                            crossAxisAlignment: isMe
+                                ? CrossAxisAlignment.end
+                                : CrossAxisAlignment.start,
                             children: [
                               if (!isMe) ...[
                                 Text(
@@ -146,12 +168,17 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                               ],
                               Text(
                                 (m['content'] ?? '').toString(),
-                                style: TextStyle(color: isMe ? Colors.white : Colors.black87),
+                                style: TextStyle(
+                                  color: isMe ? Colors.white : Colors.black87,
+                                ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 time,
-                                style: TextStyle(fontSize: 11, color: isMe ? Colors.white70 : Colors.black45),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: isMe ? Colors.white70 : Colors.black45,
+                                ),
                               ),
                             ],
                           ),
@@ -163,8 +190,6 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
               },
             ),
           ),
-
-          // Input
           SafeArea(
             top: false,
             child: Padding(
