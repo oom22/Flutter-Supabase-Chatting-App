@@ -17,7 +17,7 @@ class HomeScreen extends StatelessWidget {
         return bloc;
       },
       child: Scaffold(
-        appBar: buildAppBar(),
+        appBar: buildAppBar(context),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
