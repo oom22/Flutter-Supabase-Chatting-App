@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_chat_core/flutter_chat_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'dart:async';
 
 part 'chat_event.dart';
 part 'chat_state.dart';
 
 class ChatBloc extends Bloc<ChatEvent, ChatState> {
   final SupabaseClient _supabase = Supabase.instance.client;
+  StreamSubscription<List<Map<String, dynamic>>>? _messagesSubscription;
 
   ChatBloc() : super(ChatInitial()) {
     on<LoadChatsEvent>((event, emit) async {
@@ -45,18 +47,26 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           );
         }
         final conversations = byPeer.values.toList();
-        print(conversations);
 
-        final groupMembers = await _supabase
-            .from('group_members')
-            .select('*, groups(*)')
-            .eq('user_id', userId);
+        // Keep groupMembers fetch if needed elsewhere
+        // final groupMembers = await _supabase
+        //     .from('group_members')
+        //     .select('*, groups(*)')
+        //     .eq('user_id', userId);
 
-        final allChats = [...privateChats, ...groupMembers];
         emit(ChatLoaded(conversations));
       } catch (e) {
         emit(ChatError(e.toString()));
       }
     });
+
+    _messagesSubscription = _supabase
+        .from('messages')
+        .stream(primaryKey: ['id'])
+        .listen((_) {
+      add(LoadChatsEvent());
+    });
   }
+
+
 }

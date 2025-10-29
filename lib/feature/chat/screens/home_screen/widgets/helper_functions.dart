@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sao/feature/chat/screens/conversation_screen.dart';
-import 'package:sao/feature/auth/screens/login_in_screen.dart';
 
 PreferredSizeWidget buildAppBar(BuildContext context) {
   return AppBar(
@@ -9,14 +8,7 @@ PreferredSizeWidget buildAppBar(BuildContext context) {
     backgroundColor: Colors.white,
     leading: IconButton(
       icon: const Icon(Icons.logout, color: Colors.black),
-      onPressed: () async {
-        try {
-          await Supabase.instance.client.auth.signOut();
-        } catch (_) {}
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => LoginInScreen()),
-        );
-      },
+      onPressed: () {},
     ),
     title: const Text(
       'المحادثات',
@@ -90,10 +82,19 @@ Widget buildSearchBar() {
                         final String? avatar = u['avatar_url'] as String?;
                         return ListTile(
                           leading: CircleAvatar(
-                            backgroundImage: (avatar != null && avatar.isNotEmpty) ? NetworkImage(avatar) : null,
-                            child: (avatar == null || avatar.isEmpty) ? const Icon(Icons.person) : null,
+                            backgroundImage:
+                                (avatar != null && avatar.isNotEmpty)
+                                ? NetworkImage(avatar)
+                                : null,
+                            child: (avatar == null || avatar.isEmpty)
+                                ? const Icon(Icons.person)
+                                : null,
                           ),
-                          title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          title: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           onTap: () {
                             Navigator.pop(context2);
                             Navigator.push(
@@ -113,9 +114,9 @@ Widget buildSearchBar() {
                   },
                 );
               } catch (e) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('خطأ في البحث: $e')),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text('خطأ في البحث: $e')));
               }
             },
           );
