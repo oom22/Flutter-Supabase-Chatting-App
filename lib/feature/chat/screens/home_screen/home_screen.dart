@@ -23,7 +23,7 @@ class HomeScreen extends StatelessWidget {
             buildSearchBar(),
             buildFilterTabs(),
 
-             Divider(height: 1),
+            Divider(height: 1),
 
             Expanded(
               child: BlocBuilder<ChatBloc, ChatState>(
@@ -31,29 +31,31 @@ class HomeScreen extends StatelessWidget {
                   if (state is ChatLoading) {
                     return Center(child: CircularProgressIndicator());
                   }
-                  
+
                   if (state is ChatError) {
                     return Center(child: Text('خطأ: ${state.message}'));
                   }
-                  
+
                   if (state is ChatLoaded) {
                     if (state.chats.isEmpty) {
                       return Center(child: Text('لا توجد محادثات'));
                     }
-                    
+
                     return ListView.builder(
                       itemCount: state.chats.length,
                       itemBuilder: (context, index) {
                         final chat = state.chats[index];
                         return ListTile(
                           leading: CircleAvatar(child: Icon(Icons.person)),
-                          title: Text('محادثة ${index + 1}'),
-                          subtitle: Text('آخر رسالة...'),
+                          title: Text(
+                            'محادثة ${state.chats[index]["sender_id"]["username"]}',
+                          ),
+                          subtitle: Text(state.chats[index]["content"]),
                         );
                       },
                     );
                   }
-                  
+
                   return Center(child: Text('لا توجد بيانات'));
                 },
               ),
