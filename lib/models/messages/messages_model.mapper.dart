@@ -28,12 +28,12 @@ class MessagesMapper extends ClassMapperBase<Messages> {
     'sender_id',
     _$sender_id,
   );
-  static String _$receiver_id(Messages v) => v.receiver_id;
+  static String? _$receiver_id(Messages v) => v.receiver_id;
   static const Field<Messages, String> _f$receiver_id = Field(
     'receiver_id',
     _$receiver_id,
   );
-  static String _$group_id(Messages v) => v.group_id;
+  static String? _$group_id(Messages v) => v.group_id;
   static const Field<Messages, String> _f$group_id = Field(
     'group_id',
     _$group_id,
@@ -155,8 +155,8 @@ class _MessagesCopyWithImpl<$R, $Out>
   $R call({
     String? id,
     String? sender_id,
-    String? receiver_id,
-    String? group_id,
+    Object? receiver_id = $none,
+    Object? group_id = $none,
     String? content,
     bool? deleted_for_all,
     Object? created_at = $none,
@@ -164,8 +164,8 @@ class _MessagesCopyWithImpl<$R, $Out>
     FieldCopyWithData({
       if (id != null) #id: id,
       if (sender_id != null) #sender_id: sender_id,
-      if (receiver_id != null) #receiver_id: receiver_id,
-      if (group_id != null) #group_id: group_id,
+      if (receiver_id != $none) #receiver_id: receiver_id,
+      if (group_id != $none) #group_id: group_id,
       if (content != null) #content: content,
       if (deleted_for_all != null) #deleted_for_all: deleted_for_all,
       if (created_at != $none) #created_at: created_at,

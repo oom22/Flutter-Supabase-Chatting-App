@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:sao/feature/chat/screens/home_screen/home_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:sao/feature/auth/screens/sign_up_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,20 +18,20 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       // Set default locale to Arabic for RTL support"
       locale: const Locale('ar'),
       // Specify supported languages
       supportedLocales: const [Locale('ar', 'SA'), Locale('en', 'US')],
 
       // Activate localization
-      localizationsDelegates: [
+      localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
 
-      home: HomeScreen(),
+      home: SignUpScreen(),
       debugShowCheckedModeBanner: false,
     );
   }
