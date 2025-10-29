@@ -25,7 +25,27 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             .select('*, sender_id:sender_id(*), receiver_id:receiver_id(*)')
             .or('sender_id.eq.$userId,receiver_id.eq.$userId')
             .order('created_at');
-        print(privateChats);
+
+        final byPeer = <String, Map<String, dynamic>>{};
+        for (final m in privateChats) {
+          final s = m['sender_id'], r = m['receiver_id'];
+          final iAmSender = s['id'] == userId;
+          final peer = iAmSender ? r : s;
+          final pid = peer['id'].toString();
+
+          byPeer.putIfAbsent(
+            pid,
+            () => {
+              'peerId': pid,
+              'peerUsername': peer['username'] ?? 'بدون اسم',
+              'peerAvatarUrl': peer['avatar_url'],
+              'lastContent': m['content'] ?? '',
+              'lastCreatedAt': m['created_at'],
+            },
+          );
+        }
+        final conversations = byPeer.values.toList();
+        print(conversations);
 
         final groupMembers = await _supabase
             .from('group_members')
@@ -33,7 +53,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             .eq('user_id', userId);
 
         final allChats = [...privateChats, ...groupMembers];
-        emit(ChatLoaded(allChats));
+        emit(ChatLoaded(conversations));
       } catch (e) {
         emit(ChatError(e.toString()));
       }
