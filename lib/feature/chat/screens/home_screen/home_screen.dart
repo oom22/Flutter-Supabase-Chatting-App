@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sao/feature/chat/bloc/chat_bloc.dart';
 import 'package:sao/feature/chat/screens/home_screen/widgets/chat_tile.dart';
 import 'package:sao/feature/chat/screens/home_screen/widgets/helper_functions.dart';
+import 'package:sao/feature/chat/screens/private_chat_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -44,13 +45,22 @@ class HomeScreen extends StatelessWidget {
                     return ListView.builder(
                       itemCount: state.chats.length,
                       itemBuilder: (context, index) {
-                        final chat = state.chats[index];
                         return ListTile(
                           leading: CircleAvatar(child: Icon(Icons.person)),
                           title: Text(
                             'محادثة ${state.chats[index]["peerUsername"]}',
                           ),
                           subtitle: Text(state.chats[index]["lastContent"]),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (BuildContext context) =>
+                                    PrivateChatScreen(
+                                      peerId: state.chats[index]["peerId"],
+                                    ),
+                              ),
+                            );
+                          },
                         );
                       },
                     );

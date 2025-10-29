@@ -7,7 +7,9 @@ import 'package:sao/models/users/users_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PrivateChatScreen extends StatefulWidget {
-  const PrivateChatScreen({super.key});
+  final String peerId;
+
+  const PrivateChatScreen({super.key, required this.peerId});
 
   @override
   BasicState createState() => BasicState();
