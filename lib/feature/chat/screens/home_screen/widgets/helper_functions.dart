@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sao/feature/chat/screens/conversation_screen.dart';
 import 'package:sao/feature/auth/screens/login_in_screen.dart';
 
-PreferredSizeWidget buildAppBar() {
+PreferredSizeWidget buildAppBar(BuildContext context) {
   return AppBar(
     elevation: 0,
     backgroundColor: Colors.white,
@@ -13,9 +13,8 @@ PreferredSizeWidget buildAppBar() {
         try {
           await Supabase.instance.client.auth.signOut();
         } catch (_) {}
-        Navigator.of(context).pushAndRemoveUntil(
+        Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => LoginInScreen()),
-          (route) => false,
         );
       },
     ),
