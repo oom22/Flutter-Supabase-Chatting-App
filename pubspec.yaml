@@ -18,6 +18,7 @@ dependencies:
   flutter_chat_ui: ^2.0.0
 
   uuid: ^4.4.2
+  timeago: ^3.7.1
 
 dev_dependencies:
   flutter_test:
