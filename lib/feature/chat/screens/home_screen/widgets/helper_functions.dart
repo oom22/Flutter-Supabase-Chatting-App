@@ -30,7 +30,7 @@ PreferredSizeWidget buildAppBar() {
 
 Widget buildSearchBar() {
   return Padding(
-    const EdgeInsets.all(16),
+    padding: const EdgeInsets.all(16),
     child: Container(
       decoration: BoxDecoration(
         color: Colors.grey[200],
