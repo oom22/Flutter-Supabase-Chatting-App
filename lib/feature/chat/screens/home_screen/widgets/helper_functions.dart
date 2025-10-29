@@ -1,14 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sao/feature/chat/screens/conversation_screen.dart';
+import 'package:sao/feature/auth/screens/login_in_screen.dart';
 
 PreferredSizeWidget buildAppBar() {
   return AppBar(
     elevation: 0,
     backgroundColor: Colors.white,
     leading: IconButton(
-      icon: const Icon(Icons.more_vert, color: Colors.black),
-      onPressed: () {},
+      icon: const Icon(Icons.logout, color: Colors.black),
+      onPressed: () async {
+        try {
+          await Supabase.instance.client.auth.signOut();
+        } catch (_) {}
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => LoginInScreen()),
+          (route) => false,
+        );
+      },
     ),
     title: const Text(
       'المحادثات',
@@ -36,81 +45,83 @@ Widget buildSearchBar() {
         color: Colors.grey[200],
         borderRadius: BorderRadius.circular(25.0),
       ),
-      child: Builder(builder: (context) {
-        final supabase = Supabase.instance.client;
-        final controller = TextEditingController();
-        return TextField(
-          controller: controller,
-          textAlign: TextAlign.right,
-          textInputAction: TextInputAction.search,
-          decoration: const InputDecoration(
-            hintText: 'اسأل Meta AI أو ابحث',
-            hintStyle: TextStyle(fontSize: 14),
-            prefixIcon: Icon(Icons.search, color: Colors.grey),
-            border: InputBorder.none,
-            contentPadding: EdgeInsets.all(12),
-          ),
-          onSubmitted: (value) async {
-            final q = value.trim();
-            controller.clear();
-            if (q.isEmpty) return;
-            try {
-              final data = await supabase
-                  .from('users')
-                  .select('id, username, avatar_url')
-                  .ilike('username', '%$q%')
-                  .limit(20);
-              final results = List<Map<String, dynamic>>.from(data);
-              if (results.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('لا يوجد مستخدمين مطابقين')),
-                );
-                return;
-              }
-
-              showModalBottomSheet(
-                context: context,
-                builder: (_) {
-                  return ListView.separated(
-                    itemCount: results.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
-                    itemBuilder: (context2, index) {
-                      final u = results[index];
-                      final String id = u['id'] as String;
-                      final String name = u['username'] as String;
-                      final String? avatar = u['avatar_url'] as String?;
-                      return ListTile(
-                        leading: CircleAvatar(
-                          backgroundImage: (avatar != null && avatar.isNotEmpty) ? NetworkImage(avatar) : null,
-                          child: (avatar == null || avatar.isEmpty) ? const Icon(Icons.person) : null,
-                        ),
-                        title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        onTap: () {
-                          Navigator.pop(context2);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ConversationScreen(
-                                peerId: id,
-                                peerUsername: name,
-                                peerAvatarUrl: avatar,
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
+      child: Builder(
+        builder: (context) {
+          final supabase = Supabase.instance.client;
+          final controller = TextEditingController();
+          return TextField(
+            controller: controller,
+            textAlign: TextAlign.right,
+            textInputAction: TextInputAction.search,
+            decoration: const InputDecoration(
+              hintText: 'اسأل Meta AI أو ابحث',
+              hintStyle: TextStyle(fontSize: 14),
+              prefixIcon: Icon(Icons.search, color: Colors.grey),
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.all(12),
+            ),
+            onSubmitted: (value) async {
+              final q = value.trim();
+              controller.clear();
+              if (q.isEmpty) return;
+              try {
+                final data = await supabase
+                    .from('users')
+                    .select('id, username, avatar_url')
+                    .ilike('username', '%$q%')
+                    .limit(20);
+                final results = List<Map<String, dynamic>>.from(data);
+                if (results.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('لا يوجد مستخدمين مطابقين')),
                   );
-                },
-              );
-            } catch (e) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('خطأ في البحث: $e')),
-              );
-            }
-          },
-        );
-      }),
+                  return;
+                }
+
+                showModalBottomSheet(
+                  context: context,
+                  builder: (_) {
+                    return ListView.separated(
+                      itemCount: results.length,
+                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      itemBuilder: (context2, index) {
+                        final u = results[index];
+                        final String id = u['id'] as String;
+                        final String name = u['username'] as String;
+                        final String? avatar = u['avatar_url'] as String?;
+                        return ListTile(
+                          leading: CircleAvatar(
+                            backgroundImage: (avatar != null && avatar.isNotEmpty) ? NetworkImage(avatar) : null,
+                            child: (avatar == null || avatar.isEmpty) ? const Icon(Icons.person) : null,
+                          ),
+                          title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          onTap: () {
+                            Navigator.pop(context2);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ConversationScreen(
+                                  peerId: id,
+                                  peerUsername: name,
+                                  peerAvatarUrl: avatar,
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    );
+                  },
+                );
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('خطأ في البحث: $e')),
+                );
+              }
+            },
+          );
+        },
+      ),
     ),
   );
 }
