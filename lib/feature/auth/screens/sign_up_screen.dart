@@ -40,157 +40,159 @@ class SignUpScreen extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(24),
                     child: Form(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.chat_bubble_outline,
-                            size: 80,
-                            color: Colors.blue,
-                          ),
-                          SizedBox(height: 20),
-
-                          Text(
-                            'إنشاء حساب جديد',
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.chat_bubble_outline,
+                              size: 80,
+                              color: Colors.blue,
                             ),
-                          ),
-                          SizedBox(height: 40),
-
-                          BlocBuilder<AuthBloc, AuthState>(
-                            builder: (context, state) {
-                              final bloc = context.read<AuthBloc>();
-                              return TextFormField(
-                                controller: bloc.userController,
-                                decoration: InputDecoration(
-                                  labelText: 'اسم المستخدم',
-                                  prefixIcon: Icon(Icons.person_outline),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'الرجاء إدخال اسم المستخدم';
-                                  }
-                                  if (value.length < 3) {
-                                    return 'اسم المستخدم يجب أن يكون 3 أحرف على الأقل';
-                                  }
-                                  return null;
-                                },
-                              );
-                            },
-                          ),
-                          SizedBox(height: 16),
-
-                          BlocBuilder<AuthBloc, AuthState>(
-                            builder: (context, state) {
-                              final bloc = context.read<AuthBloc>();
-                              return TextFormField(
-                                controller: bloc.emailController,
-                                keyboardType: TextInputType.emailAddress,
-                                decoration: InputDecoration(
-                                  labelText: 'البريد الإلكتروني',
-                                  prefixIcon: Icon(Icons.email_outlined),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'الرجاء إدخال البريد الإلكتروني';
-                                  }
-                                  if (!value.contains('@')) {
-                                    return 'البريد الإلكتروني غير صحيح';
-                                  }
-                                  return null;
-                                },
-                              );
-                            },
-                          ),
-                          SizedBox(height: 16),
-
-                          BlocBuilder<AuthBloc, AuthState>(
-                            builder: (context, state) {
-                              final bloc = context.read<AuthBloc>();
-                              return TextFormField(
-                                controller: bloc.passwordController,
-                                obscureText: true,
-                                decoration: InputDecoration(
-                                  labelText: 'كلمة المرور',
-                                  prefixIcon: Icon(Icons.lock_outlined),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'الرجاء إدخال كلمة المرور';
-                                  }
-                                  if (value.length < 6) {
-                                    return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
-                                  }
-                                  return null;
-                                },
-                              );
-                            },
-                          ),
-                          SizedBox(height: 32),
-
-                          BlocBuilder<AuthBloc, AuthState>(
-                            builder: (context, state) {
-                              return SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton(
-                                  onPressed: state is AuthInitial || state is AuthError
-                                      ? () {
-                                          bloc.add(trySignUp());
-                                        }
-                                      : null,
-                                  style: ElevatedButton.styleFrom(
-                                    padding: EdgeInsets.symmetric(vertical: 16),
-                                    shape: RoundedRectangleBorder(
+                            SizedBox(height: 20),
+                        
+                            Text(
+                              'إنشاء حساب جديد',
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 40),
+                        
+                            BlocBuilder<AuthBloc, AuthState>(
+                              builder: (context, state) {
+                                final bloc = context.read<AuthBloc>();
+                                return TextFormField(
+                                  controller: bloc.userController,
+                                  decoration: InputDecoration(
+                                    labelText: 'اسم المستخدم',
+                                    prefixIcon: Icon(Icons.person_outline),
+                                    border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                   ),
-                                  child: state is AuthLoading
-                                      ? SizedBox(
-                                          height: 20,
-                                          width: 20,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
-                                        )
-                                      : Text(
-                                          'إنشاء حساب',
-                                          style: TextStyle(fontSize: 18),
-                                        ),
-                                ),
-                              );
-                            },
-                          ),
-                          SizedBox(height: 16),
-
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text('لديك حساب بالفعل؟ '),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => LoginInScreen(),
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'الرجاء إدخال اسم المستخدم';
+                                    }
+                                    if (value.length < 3) {
+                                      return 'اسم المستخدم يجب أن يكون 3 أحرف على الأقل';
+                                    }
+                                    return null;
+                                  },
+                                );
+                              },
+                            ),
+                            SizedBox(height: 16),
+                        
+                            BlocBuilder<AuthBloc, AuthState>(
+                              builder: (context, state) {
+                                final bloc = context.read<AuthBloc>();
+                                return TextFormField(
+                                  controller: bloc.emailController,
+                                  keyboardType: TextInputType.emailAddress,
+                                  decoration: InputDecoration(
+                                    labelText: 'البريد الإلكتروني',
+                                    prefixIcon: Icon(Icons.email_outlined),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
-                                  );
-                                },
-                                child: Text('تسجيل الدخول'),
-                              ),
-                            ],
-                          ),
-                        ],
+                                  ),
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'الرجاء إدخال البريد الإلكتروني';
+                                    }
+                                    if (!value.contains('@')) {
+                                      return 'البريد الإلكتروني غير صحيح';
+                                    }
+                                    return null;
+                                  },
+                                );
+                              },
+                            ),
+                            SizedBox(height: 16),
+                        
+                            BlocBuilder<AuthBloc, AuthState>(
+                              builder: (context, state) {
+                                final bloc = context.read<AuthBloc>();
+                                return TextFormField(
+                                  controller: bloc.passwordController,
+                                  obscureText: true,
+                                  decoration: InputDecoration(
+                                    labelText: 'كلمة المرور',
+                                    prefixIcon: Icon(Icons.lock_outlined),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'الرجاء إدخال كلمة المرور';
+                                    }
+                                    if (value.length < 6) {
+                                      return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+                                    }
+                                    return null;
+                                  },
+                                );
+                              },
+                            ),
+                            SizedBox(height: 32),
+                        
+                            BlocBuilder<AuthBloc, AuthState>(
+                              builder: (context, state) {
+                                return SizedBox(
+                                  width: double.infinity,
+                                  child: ElevatedButton(
+                                    onPressed: state is AuthInitial || state is AuthError
+                                        ? () {
+                                            bloc.add(trySignUp());
+                                          }
+                                        : null,
+                                    style: ElevatedButton.styleFrom(
+                                      padding: EdgeInsets.symmetric(vertical: 16),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    child: state is AuthLoading
+                                        ? SizedBox(
+                                            height: 20,
+                                            width: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          )
+                                        : Text(
+                                            'إنشاء حساب',
+                                            style: TextStyle(fontSize: 18),
+                                          ),
+                                  ),
+                                );
+                              },
+                            ),
+                            SizedBox(height: 16),
+                        
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text('لديك حساب بالفعل؟ '),
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => LoginInScreen(),
+                                      ),
+                                    );
+                                  },
+                                  child: Text('تسجيل الدخول'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
