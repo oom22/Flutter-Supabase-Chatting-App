@@ -20,19 +20,68 @@ class ConversationScreen extends StatefulWidget {
 class _ConversationScreenState extends State<ConversationScreen> {
   final _supabase = Supabase.instance.client;
   final _input = TextEditingController();
+
   String? _myId;
+
+  // ===== Realtime Presence =====
+  RealtimeChannel? _presence;
+  Set<String> _onlineIds = const {};
 
   @override
   void initState() {
     super.initState();
     _myId = _supabase.auth.currentUser?.id;
+    _initPresence();
+  }
+
+  Future<void> _initPresence() async {
+    if (_myId == null) return;
+
+    // Create a presence channel (you can reuse one app-wide if you like)
+    _presence = _supabase.realtime.channel('presence:users');
+
+    // Fires when presence has re-synced (after joins/leaves)
+    _presence!.onPresenceSync((_) {
+  final states = _presence!.presenceState(); // List<PresenceState>
+  final ids = <String>{};
+
+  for (final s in states) {
+    // s.presences is List<Presence>
+    for (final p in s.presences) {
+      // we tracked 'user_id' in track({...})
+      final uid = p.payload['user_id'] as String?;
+      if (uid != null) ids.add(uid);
+    }
+  }
+
+  if (mounted) setState(() => _onlineIds = ids);
+});
+
+    // Optional (for logging/analytics)
+    _presence!.onPresenceJoin((e) {/* debug: joined */});
+    _presence!.onPresenceLeave((e) {/* debug: left */});
+
+    // Subscribe and then track myself
+    _presence!.subscribe((status, [err]) async {
+      if (status == RealtimeSubscribeStatus.subscribed) {
+        await _presence!.track({
+          'user_id': _myId,
+          'name': _supabase.auth.currentUser?.userMetadata?['name'] ?? 'User',
+          'online_at': DateTime.now().toIso8601String(),
+        });
+      }
+    });
   }
 
   @override
   void dispose() {
     _input.dispose();
+    _presence?.untrack();
+    _presence?.unsubscribe();
     super.dispose();
   }
+
+  bool get _isPeerOnline => _onlineIds.contains(widget.peerId);
 
   @override
   Widget build(BuildContext context) {
@@ -46,20 +95,50 @@ class _ConversationScreenState extends State<ConversationScreen> {
         titleSpacing: 0,
         title: Row(
           children: [
-            CircleAvatar(
-              backgroundImage:
-                  (widget.peerAvatarUrl != null &&
-                      widget.peerAvatarUrl!.isNotEmpty)
-                  ? NetworkImage(widget.peerAvatarUrl!)
-                  : null,
-              child:
-                  (widget.peerAvatarUrl == null ||
-                      widget.peerAvatarUrl!.isEmpty)
-                  ? const Icon(Icons.person)
-                  : null,
+            Stack(
+              children: [
+                CircleAvatar(
+                  backgroundImage: (widget.peerAvatarUrl != null &&
+                          widget.peerAvatarUrl!.isNotEmpty)
+                      ? NetworkImage(widget.peerAvatarUrl!)
+                      : null,
+                  child: (widget.peerAvatarUrl == null ||
+                          widget.peerAvatarUrl!.isEmpty)
+                      ? const Icon(Icons.person)
+                      : null,
+                ),
+                Positioned(
+                  right: -1,
+                  bottom: -1,
+                  child: Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: _isPeerOnline ? Colors.green : Colors.grey,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Theme.of(context).scaffoldBackgroundColor,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(width: 8),
-            Text(widget.peerUsername),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(widget.peerUsername),
+                Text(
+                  _isPeerOnline ? 'Online' : 'Offline',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: _isPeerOnline ? Colors.green : Colors.grey,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -73,35 +152,27 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 final all = List<Map<String, dynamic>>.from(snap.data!);
-                final messages =
-                    all
-                        .where(
-                          (m) =>
-                              m['group_id'] == null &&
-                              ((m['sender_id'] == _myId &&
-                                      m['receiver_id'] == widget.peerId) ||
-                                  (m['sender_id'] == widget.peerId &&
-                                      m['receiver_id'] == _myId)),
-                        )
-                        .toList()
-                      ..sort(
-                        (a, b) => DateTime.parse(
-                          a['created_at'],
-                        ).compareTo(DateTime.parse(b['created_at'])),
-                      );
+                final messages = all
+                    .where((m) =>
+                        m['group_id'] == null &&
+                        ((_myId != null &&
+                                m['sender_id'] == _myId &&
+                                m['receiver_id'] == widget.peerId) ||
+                            (m['sender_id'] == widget.peerId &&
+                                m['receiver_id'] == _myId)))
+                    .toList()
+                  ..sort((a, b) => DateTime.parse(a['created_at'])
+                      .compareTo(DateTime.parse(b['created_at'])));
 
                 return ListView.builder(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8,
-                    horizontal: 12,
-                  ),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                   itemCount: messages.length,
                   itemBuilder: (context, i) {
                     final m = messages[i];
                     final bool isMe = m['sender_id'] == _myId;
                     final bool isDeleted = (m['deleted_for_all'] == true);
-                    final dt =
-                        DateTime.tryParse(m['created_at']?.toString() ?? '') ??
+                    final dt = DateTime.tryParse('${m['created_at']}') ??
                         DateTime.now();
                     final h = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
                     final time =
@@ -113,7 +184,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
                           : Alignment.centerLeft,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width * 0.7,
+                          maxWidth:
+                              MediaQuery.of(context).size.width * 0.7,
                         ),
                         child: Container(
                           margin: const EdgeInsets.symmetric(vertical: 4),
@@ -122,7 +194,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             horizontal: 12,
                           ),
                           decoration: BoxDecoration(
-                            color: isMe ? Colors.blue : const Color(0xFFEFEFEF),
+                            color:
+                                isMe ? Colors.blue : const Color(0xFFEFEFEF),
                             borderRadius: BorderRadius.only(
                               topLeft: const Radius.circular(12),
                               topRight: const Radius.circular(12),
@@ -136,100 +209,81 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 : CrossAxisAlignment.start,
                             children: [
                               InkWell(
-                               
                                 onLongPress: (isMe && !isDeleted)
                                     ? () async {
+                                        // Bottom sheet: Edit / Delete
                                         final action =
                                             await showModalBottomSheet<String>(
-                                              context: context,
-                                              shape:
-                                                  const RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.vertical(
-                                                          top: Radius.circular(
-                                                            16,
-                                                          ),
-                                                        ),
+                                          context: context,
+                                          shape:
+                                              const RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.vertical(
+                                              top: Radius.circular(16),
+                                            ),
+                                          ),
+                                          builder: (_) => SafeArea(
+                                            child: Column(
+                                              mainAxisSize:
+                                                  MainAxisSize.min,
+                                              children: [
+                                                ListTile(
+                                                  leading: const Icon(
+                                                      Icons.edit_outlined),
+                                                  title: const Text(
+                                                      'تعديل الرسالة'),
+                                                  onTap: () => Navigator.pop(
+                                                      context, 'edit'),
+                                                ),
+                                                ListTile(
+                                                  leading: const Icon(
+                                                    Icons.delete_outline,
+                                                    color: Colors.red,
                                                   ),
-                                              builder: (_) {
-                                                return SafeArea(
-                                                  child: Column(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    children: [
-                                                      ListTile(
-                                                        leading: const Icon(
-                                                          Icons.edit_outlined,
-                                                        ),
-                                                        title: const Text(
-                                                          'تعديل الرسالة',
-                                                        ),
-                                                        onTap: () =>
-                                                            Navigator.pop(
-                                                              context,
-                                                              'edit',
-                                                            ),
-                                                      ),
-                                                      ListTile(
-                                                        leading: const Icon(
-                                                          Icons.delete_outline,
-                                                          color: Colors.red,
-                                                        ),
-                                                        title: const Text(
-                                                          'حذف للجميع',
-                                                          style: TextStyle(
-                                                            color: Colors.red,
-                                                          ),
-                                                        ),
-                                                        onTap: () =>
-                                                            Navigator.pop(
-                                                              context,
-                                                              'delete',
-                                                            ),
-                                                      ),
-                                                      const SizedBox(height: 4),
-                                                    ],
+                                                  title: const Text(
+                                                    'حذف للجميع',
+                                                    style: TextStyle(
+                                                        color:
+                                                            Colors.red),
                                                   ),
-                                                );
-                                              },
-                                            );
+                                                  onTap: () => Navigator.pop(
+                                                      context, 'delete'),
+                                                ),
+                                                const SizedBox(height: 4),
+                                              ],
+                                            ),
+                                          ),
+                                        );
 
                                         if (action == 'delete') {
                                           try {
                                             await _supabase
                                                 .from('messages')
                                                 .update({
-                                                  'deleted_for_all': true,
+                                                  'deleted_for_all': true
                                                 })
                                                 .eq('id', m['id']);
-                                            if (mounted)
-                                              setState(() {
-                                              });
+                                            if (mounted) setState(() {});
                                           } catch (e) {
                                             if (!mounted) return;
-                                            ScaffoldMessenger.of(
-                                              context,
-                                            ).showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  'Failed to delete: $e',
-                                                ),
-                                              ),
-                                            );
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(SnackBar(
+                                              content: Text(
+                                                  'Failed to delete: $e'),
+                                            ));
                                           }
                                         } else if (action == 'edit') {
                                           final controller =
                                               TextEditingController(
-                                                text: (m['content'] ?? '')
-                                                    .toString(),
-                                              );
-                                          final String?
-                                          newText = await showDialog<String>(
+                                            text: (m['content'] ?? '')
+                                                .toString(),
+                                          );
+                                          final String? newText =
+                                              await showDialog<String>(
                                             context: context,
                                             builder: (_) => AlertDialog(
                                               title: const Text(
-                                                'تعديل الرسالة',
-                                              ),
+                                                  'تعديل الرسالة'),
                                               content: TextField(
                                                 controller: controller,
                                                 autofocus: true,
@@ -237,29 +291,30 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                                 textInputAction:
                                                     TextInputAction.done,
                                                 onSubmitted: (v) =>
-                                                    Navigator.of(
-                                                      context,
-                                                    ).pop(v.trim()),
+                                                    Navigator.of(context)
+                                                        .pop(v.trim()),
                                                 decoration:
                                                     const InputDecoration(
-                                                      hintText:
-                                                          'اكتب النص الجديد...',
-                                                      border:
-                                                          OutlineInputBorder(),
-                                                      isDense: true,
-                                                    ),
+                                                  hintText:
+                                                      'اكتب النص الجديد...',
+                                                  border:
+                                                      OutlineInputBorder(),
+                                                  isDense: true,
+                                                ),
                                               ),
                                               actions: [
                                                 TextButton(
-                                                  onPressed: () => Navigator.of(
-                                                    context,
-                                                  ).pop(null),
+                                                  onPressed: () =>
+                                                      Navigator.of(context)
+                                                          .pop(null),
                                                   child: const Text('إلغاء'),
                                                 ),
                                                 TextButton(
-                                                  onPressed: () => Navigator.of(
-                                                    context,
-                                                  ).pop(controller.text.trim()),
+                                                  onPressed: () =>
+                                                      Navigator.of(context)
+                                                          .pop(controller
+                                                              .text
+                                                              .trim()),
                                                   child: const Text('حفظ'),
                                                 ),
                                               ],
@@ -272,23 +327,21 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                             try {
                                               await _supabase
                                                   .from('messages')
-                                                  .update({'content': newText})
+                                                  .update(
+                                                      {'content': newText})
                                                   .eq('id', m['id']);
-                                              if (mounted)
-                                                setState(
-                                                  () => m['content'] = newText,
-                                                );
+                                              if (mounted) {
+                                                setState(() =>
+                                                    m['content'] =
+                                                        newText);
+                                              }
                                             } catch (e) {
                                               if (!mounted) return;
-                                              ScaffoldMessenger.of(
-                                                context,
-                                              ).showSnackBar(
-                                                SnackBar(
-                                                  content: Text(
-                                                    'Failed to edit: $e',
-                                                  ),
-                                                ),
-                                              );
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(SnackBar(
+                                                content: Text(
+                                                    'Failed to edit: $e'),
+                                              ));
                                             }
                                           }
                                         }
@@ -299,7 +352,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                       ? 'This message was deleted'
                                       : (m['content'] ?? ''),
                                   style: TextStyle(
-                                    color: isMe ? Colors.white : Colors.black87,
+                                    color: isMe
+                                        ? Colors.white
+                                        : Colors.black87,
                                     fontStyle: isDeleted
                                         ? FontStyle.italic
                                         : FontStyle.normal,
@@ -311,7 +366,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 time,
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: isMe ? Colors.white70 : Colors.black45,
+                                  color: isMe
+                                      ? Colors.white70
+                                      : Colors.black45,
                                 ),
                               ),
                             ],
