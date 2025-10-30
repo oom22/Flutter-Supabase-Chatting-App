@@ -47,10 +47,14 @@ class _ConversationScreenState extends State<ConversationScreen> {
         title: Row(
           children: [
             CircleAvatar(
-              backgroundImage: (widget.peerAvatarUrl != null && widget.peerAvatarUrl!.isNotEmpty)
+              backgroundImage:
+                  (widget.peerAvatarUrl != null &&
+                      widget.peerAvatarUrl!.isNotEmpty)
                   ? NetworkImage(widget.peerAvatarUrl!)
                   : null,
-              child: (widget.peerAvatarUrl == null || widget.peerAvatarUrl!.isEmpty)
+              child:
+                  (widget.peerAvatarUrl == null ||
+                      widget.peerAvatarUrl!.isEmpty)
                   ? const Icon(Icons.person)
                   : null,
             ),
@@ -69,32 +73,54 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 final all = List<Map<String, dynamic>>.from(snap.data!);
-                final messages = all
-                    .where((m) =>
-                        m['group_id'] == null && (
-                          (m['sender_id'] == _myId && m['receiver_id'] == widget.peerId) ||
-                          (m['sender_id'] == widget.peerId && m['receiver_id'] == _myId)
-                        ))
-                    .toList()
-                  ..sort((a, b) => DateTime.parse(a['created_at']).compareTo(DateTime.parse(b['created_at'])));
+                final messages =
+                    all
+                        .where(
+                          (m) =>
+                              m['group_id'] == null &&
+                              ((m['sender_id'] == _myId &&
+                                      m['receiver_id'] == widget.peerId) ||
+                                  (m['sender_id'] == widget.peerId &&
+                                      m['receiver_id'] == _myId)),
+                        )
+                        .toList()
+                      ..sort(
+                        (a, b) => DateTime.parse(
+                          a['created_at'],
+                        ).compareTo(DateTime.parse(b['created_at'])),
+                      );
 
                 return ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 12,
+                  ),
                   itemCount: messages.length,
                   itemBuilder: (context, i) {
                     final m = messages[i];
                     final bool isMe = m['sender_id'] == _myId;
-                    final dt = DateTime.tryParse(m['created_at']?.toString() ?? '') ?? DateTime.now();
+                    final bool isDeleted = (m['deleted_for_all'] == true);
+                    final dt =
+                        DateTime.tryParse(m['created_at']?.toString() ?? '') ??
+                        DateTime.now();
                     final h = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-                    final time = '${h.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')} ${dt.hour >= 12 ? 'PM' : 'AM'}';
+                    final time =
+                        '${h.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')} ${dt.hour >= 12 ? 'PM' : 'AM'}';
 
                     return Align(
-                      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+                      alignment: isMe
+                          ? Alignment.centerRight
+                          : Alignment.centerLeft,
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.7),
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.of(context).size.width * 0.7,
+                        ),
                         child: Container(
                           margin: const EdgeInsets.symmetric(vertical: 4),
-                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 8,
+                            horizontal: 12,
+                          ),
                           decoration: BoxDecoration(
                             color: isMe ? Colors.blue : const Color(0xFFEFEFEF),
                             borderRadius: BorderRadius.only(
@@ -105,16 +131,54 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             ),
                           ),
                           child: Column(
-                            crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                            crossAxisAlignment: isMe
+                                ? CrossAxisAlignment.end
+                                : CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                m['content'] ?? '',
-                                style: TextStyle(color: isMe ? Colors.white : Colors.black87),
+                              InkWell(
+                                onLongPress: (isMe && !isDeleted)
+                                    ? () async {
+                                        try {
+                                          await _supabase
+                                              .from('messages')
+                                              .update({'deleted_for_all': true})
+                                              .eq('id', m['id']);
+                                          setState(
+                                            () => m['deleted_for_all'] = true,
+                                          );
+                                        } catch (e) {
+                                          if (!mounted) return;
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Failed to delete: $e',
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      }
+                                    : null,
+                                child: Text(
+                                  isDeleted
+                                      ? 'This message was deleted'
+                                      : (m['content'] ?? ''),
+                                  style: TextStyle(
+                                    color: isMe ? Colors.white : Colors.black87,
+                                    fontStyle: isDeleted
+                                        ? FontStyle.italic
+                                        : FontStyle.normal,
+                                  ),
+                                ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 time,
-                                style: TextStyle(fontSize: 11, color: isMe ? Colors.white70 : Colors.black45),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: isMe ? Colors.white70 : Colors.black45,
+                                ),
                               ),
                             ],
                           ),
@@ -179,5 +243,3 @@ class _ConversationScreenState extends State<ConversationScreen> {
     );
   }
 }
-
-
