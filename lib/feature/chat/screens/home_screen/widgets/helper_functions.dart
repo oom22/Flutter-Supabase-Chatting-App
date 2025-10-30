@@ -8,7 +8,9 @@ PreferredSizeWidget buildAppBar(BuildContext context) {
     backgroundColor: Colors.white,
     leading: IconButton(
       icon: const Icon(Icons.logout, color: Colors.black),
-      onPressed: () {},
+      onPressed: () {
+        Navigator.pop(context);
+      },
     ),
     title: const Text(
       'المحادثات',
