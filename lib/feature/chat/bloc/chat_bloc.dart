@@ -10,6 +10,7 @@ part 'chat_state.dart';
 class ChatBloc extends Bloc<ChatEvent, ChatState> {
   final SupabaseClient _supabase = Supabase.instance.client;
   StreamSubscription<List<Map<String, dynamic>>>? _messagesSubscription;
+  StreamSubscription<List<Map<String, dynamic>>>? _groupsSubscription;
 
   ChatBloc() : super(ChatInitial()) {
     on<LoadChatsEvent>((event, emit) async {
@@ -90,6 +91,23 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         .listen((_) {
       add(LoadChatsEvent());
     });
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId != null) {
+      _groupsSubscription = _supabase
+          .from('group_members')
+          .stream(primaryKey: ['id'])
+          .eq('user_id', userId)
+          .listen((_) {
+        add(LoadChatsEvent());
+      });
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await _messagesSubscription?.cancel();
+    await _groupsSubscription?.cancel();
+    return super.close();
   }
 
   Future<void> createGroup(String groupName, List<String> userIds) async {
