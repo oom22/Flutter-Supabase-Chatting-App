@@ -124,6 +124,10 @@ lib/
 
 ## 📱 Output
 
+
+https://github.com/user-attachments/assets/ca595aa6-f04b-4fde-b8da-6ce906047789
+
+
 ### Main Features
 - **Home Screen**: View all chats (private and groups) with tabs
 - **Private Chat**: One-on-one conversations
