@@ -208,7 +208,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             horizontal: 12,
                           ),
                           decoration: BoxDecoration(
-                            color: isMe ? Colors.blue : const Color(0xFFEFEFEF),
+                            color: isMe
+                                ? Colors.green[600]
+                                : const Color(0xFFEFEFEF),
                             borderRadius: BorderRadius.only(
                               topLeft: const Radius.circular(12),
                               topRight: const Radius.circular(12),
@@ -449,7 +451,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                       });
                     },
                     icon: const Icon(Icons.send),
-                    color: Colors.blue,
+                    color: Colors.green[600],
                   ),
                 ],
               ),
