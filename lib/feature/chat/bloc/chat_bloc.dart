@@ -48,13 +48,37 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         }
         final conversations = byPeer.values.toList();
 
-        // Keep groupMembers fetch if needed elsewhere
-        // final groupMembers = await _supabase
-        //     .from('group_members')
-        //     .select('*, groups(*)')
-        //     .eq('user_id', userId);
+        final groupMemberships = await _supabase
+          .from('group_members')
+          .select('*, groups(*)')
+          .eq('user_id', userId);
 
-        emit(ChatLoaded(conversations));
+        final List<Map<String, dynamic>> groupEntries = [];
+        for (final membership in groupMemberships) {
+          final group = membership['groups'];
+          if (group == null) continue;
+
+          final recentMsgs = await _supabase
+              .from('messages')
+              .select('content, created_at, sender_id:sender_id(username)')
+              .eq('group_id', group['id'])
+              .order('created_at', ascending: false)
+              .limit(1);
+          final recent = recentMsgs.isNotEmpty ? recentMsgs.first : null;
+          groupEntries.add({
+            'type': 'group',
+            'groupId': group['id'],
+            'groupName': group['name'],
+            'groupAvatarUrl': null, // set to real avatar if you have it
+            'lastContent': recent?['content'] ?? 'No messages yet',
+            'lastCreatedAt': recent?['created_at'] ?? group['created_at'],
+            'lastSender': (recent != null && recent['sender_id'] is Map && recent['sender_id']['username'] != null)
+                ? recent['sender_id']['username']
+                : '',
+          });
+        }
+
+        emit(ChatLoaded([...conversations, ...groupEntries]));
       } catch (e) {
         emit(ChatError(e.toString()));
       }
@@ -68,5 +92,20 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     });
   }
 
+  Future<void> createGroup(String groupName, List<String> userIds) async {
+    final createdGroups = await _supabase
+        .from('groups')
+        .insert({'name': groupName})
+        .select();
+    if (createdGroups == null || createdGroups.isEmpty) {
+      throw Exception('Failed to create group');
+    }
+    final groupId = createdGroups.first['id'] as String;
 
+    final memberInserts = userIds.map((uid) => {
+      'group_id': groupId,
+      'user_id': uid,
+    }).toList();
+    await _supabase.from('group_members').insert(memberInserts);
+  }
 }

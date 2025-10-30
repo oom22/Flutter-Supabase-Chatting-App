@@ -4,9 +4,29 @@ import 'package:sao/feature/chat/bloc/chat_bloc.dart';
 import 'package:sao/feature/chat/screens/home_screen/widgets/helper_functions.dart';
 import 'package:sao/feature/chat/screens/conversation_screen.dart';
 import 'package:sao/feature/chat/screens/group_chat_screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+  int selectedTab = 0;
+  final tabs = const [
+    Tab(text: 'الكل'),
+    Tab(text: 'خاص'),
+    Tab(text: 'قروب'),
+  ];
+
+  List<Map<String, dynamic>> filterChats(List<dynamic> chats) {
+    if (selectedTab == 1)
+      return chats.where((c) => c is Map && c['type'] != 'group').map((c) => c as Map<String, dynamic>).toList();
+    if (selectedTab == 2)
+      return chats.where((c) => c is Map && c['type'] == 'group').map((c) => c as Map<String, dynamic>).toList();
+    return chats.map((c) => c as Map<String, dynamic>).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +42,26 @@ class HomeScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             buildSearchBar(),
+            SizedBox(height: 6),
+            DefaultTabController(
+              length: tabs.length,
+              initialIndex: selectedTab,
+              child: Builder(builder: (context) {
+                final TabController tabController = DefaultTabController.of(context);
+                tabController.addListener(() {
+                  if (tabController.indexIsChanging == false && selectedTab != tabController.index) {
+                    setState(() => selectedTab = tabController.index);
+                  }
+                });
+                return TabBar(
+                  tabs: tabs,
+                  controller: tabController,
+                  indicatorColor: Colors.green[700],
+                  labelColor: Colors.green[700],
+                  unselectedLabelColor: Colors.black,
+                );
+              }),
+            ),
             const Divider(height: 1),
             Expanded(
               child: BlocBuilder<ChatBloc, ChatState>(
@@ -33,56 +73,35 @@ class HomeScreen extends StatelessWidget {
                     return Center(child: Text('خطأ: ${state.message}'));
                   }
                   if (state is ChatLoaded) {
-                    if (state.chats.isEmpty) {
+                    final List<Map<String, dynamic>> displayedChats = filterChats(state.chats);
+                    if (displayedChats.isEmpty) {
                       return const Center(child: Text('لا توجد محادثات'));
                     }
-
                     return ListView.builder(
-                      itemCount: state.chats.length,
+                      itemCount: displayedChats.length,
                       itemBuilder: (context, index) {
-                        final chat = state.chats[index] as Map<String, dynamic>;
-
+                        final chat = displayedChats[index] as Map<String, dynamic>;
                         final bool isGroup =
                             (chat['type'] == 'group') ||
                             (chat['peerId'] == null && chat['groupId'] != null);
-
                         final String id = isGroup
                             ? (chat['id'] ?? chat['groupId'] ?? '').toString()
                             : (chat['id'] ?? chat['peerId'] ?? '').toString();
-
                         final String name = isGroup
-                            ? (chat['name'] ??
-                                      chat['groupName'] ??
-                                      'مجموعة بدون اسم')
-                                  .toString()
-                            : (chat['name'] ??
-                                      chat['peerUsername'] ??
-                                      'بدون اسم')
-                                  .toString();
-
+                            ? (chat['name'] ?? chat['groupName'] ?? 'مجموعة بدون اسم').toString()
+                            : (chat['name'] ?? chat['peerUsername'] ?? 'بدون اسم').toString();
                         final String? avatarUrl =
                             (isGroup
-                                    ? (chat['avatarUrl'] ??
-                                          chat['groupAvatarUrl'])
-                                    : (chat['avatarUrl'] ??
-                                          chat['peerAvatarUrl']))
+                                    ? (chat['avatarUrl'] ?? chat['groupAvatarUrl'])
+                                    : (chat['avatarUrl'] ?? chat['peerAvatarUrl']))
                                 as String?;
-
-                        final String lastContent = (chat['lastContent'] ?? '')
-                            .toString();
-
-                        final DateTime t =
-                            DateTime.tryParse(
-                              (chat['lastCreatedAt'] ?? '').toString(),
-                            ) ??
-                            DateTime.now();
+                        final String lastContent = (chat['lastContent'] ?? '').toString();
+                        final DateTime t = DateTime.tryParse((chat['lastCreatedAt'] ?? '').toString()) ?? DateTime.now();
                         final String time =
                             '${(t.hour % 12 == 0 ? 12 : t.hour % 12).toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')} ${t.hour >= 12 ? 'PM' : 'AM'}';
-
                         return ListTile(
                           leading: CircleAvatar(
-                            backgroundImage:
-                                (avatarUrl != null && avatarUrl.isNotEmpty)
+                            backgroundImage: (avatarUrl != null && avatarUrl.isNotEmpty)
                                 ? NetworkImage(avatarUrl)
                                 : null,
                             child: (avatarUrl == null || avatarUrl.isEmpty)
@@ -97,18 +116,13 @@ class HomeScreen extends StatelessWidget {
                                   name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  style: const TextStyle(fontWeight: FontWeight.bold),
                                 ),
                               ),
                               const SizedBox(width: 8),
                               Text(
                                 time,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                ),
+                                style: const TextStyle(fontSize: 12, color: Colors.grey),
                               ),
                             ],
                           ),
@@ -152,6 +166,92 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ],
+        ),
+        floatingActionButton: Builder(
+          builder: (context) => FloatingActionButton(
+            child: Icon(Icons.group_add),
+            onPressed: () async {
+              final supabase = Supabase.instance.client;
+              String groupName = '';
+              List<String> selectedUserIds = [];
+              final currentUserId = supabase.auth.currentUser?.id;
+              if (currentUserId == null) return;
+              final allUsersRes = await supabase
+                  .from('users')
+                  .select('id, username, avatar_url');
+              final allUsersList = List<Map<String, dynamic>>.from(allUsersRes)
+                  .where((u) => u['id'] != null)
+                  .toList();
+              final shouldCreate = await showDialog<bool>(
+                context: context,
+                builder: (buildDialogContext) {
+                  return StatefulBuilder(builder: (context, setState) {
+                    return AlertDialog(
+                      title: Text('إنشاء مجموعة'),
+                      content: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            TextField(
+                              decoration: InputDecoration(labelText: 'اسم المجموعة'),
+                              onChanged: (v) {
+                                groupName = v;
+                              },
+                            ),
+                            const SizedBox(height: 8),
+                            const Text('اختر الأعضاء:'),
+                            ...allUsersList.map((user) {
+                              final isMe = user['id'] == currentUserId;
+                              final name = user['username'] as String? ?? 'بدون اسم';
+                              return CheckboxListTile(
+                                value: isMe || selectedUserIds.contains(user['id']),
+                                onChanged: isMe
+                                    ? null
+                                    : (checked) => setState(() {
+                                          if (checked == true) {
+                                            selectedUserIds.add(user['id'] as String);
+                                          } else {
+                                            selectedUserIds.remove(user['id'] as String);
+                                          }
+                                        }),
+                                title: Text(isMe ? '$name (أنت)' : name),
+                              );
+                            }).toList(),
+                          ],
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          child: Text('الغاء'),
+                          onPressed: () => Navigator.pop(context, false),
+                        ),
+                        TextButton(
+                          child: Text('انشاء'),
+                          onPressed: () {
+                            if (groupName.trim().isNotEmpty && selectedUserIds.isNotEmpty) {
+                              if (!selectedUserIds.contains(currentUserId)) {
+                                selectedUserIds.add(currentUserId);
+                              }
+                              Navigator.pop(context, true);
+                            }
+                          },
+                        ),
+                      ],
+                    );
+                  });
+                },
+              );
+              if (shouldCreate == true) {
+                await context.read<ChatBloc>().createGroup(
+                  groupName,
+                  selectedUserIds,
+                );
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('تم إنشاء المجموعة!')),
+                );
+              }
+            },
+          ),
         ),
       ),
     );
