@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sao/feature/auth/screens/login_in_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sao/feature/chat/screens/conversation_screen.dart';
 
@@ -9,7 +10,9 @@ PreferredSizeWidget buildAppBar(BuildContext context) {
     leading: IconButton(
       icon: const Icon(Icons.logout, color: Colors.black),
       onPressed: () {
-        Navigator.pop(context);
+        Navigator.of(
+          context,
+        ).pushReplacement(MaterialPageRoute(builder: (_) => LoginInScreen()));
       },
     ),
     title: const Text(
