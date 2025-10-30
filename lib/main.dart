@@ -19,12 +19,8 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      // Set default locale to Arabic for RTL support"
       locale: const Locale('ar'),
-      // Specify supported languages
       supportedLocales: const [Locale('ar', 'SA'), Locale('en', 'US')],
-
-      // Activate localization
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

@@ -34,7 +34,6 @@ class BasicState extends State<PrivateChatScreen> {
         onMessageSend: (text) {
           _chatController.insertMessage(
             TextMessage(
-              // Better to use UUID or similar for the ID - IDs must be unique
               id: user.id,
               authorId: 'user1',
               createdAt: DateTime.now().toUtc(),

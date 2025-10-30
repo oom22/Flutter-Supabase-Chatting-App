@@ -4,10 +4,10 @@ part 'messages_model.mapper.dart';
 
 @MappableClass()
 class Messages with MessagesMappable {
-  final String id; //uuid
-  final String sender_id; //uuid
-  final String? receiver_id; //uuid 
-  final String? group_id; //uuid 
+  final String id;
+  final String sender_id;
+  final String? receiver_id;
+  final String? group_id;
   final String content;
   final bool deleted_for_all;
 

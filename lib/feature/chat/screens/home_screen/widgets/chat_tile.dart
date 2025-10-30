@@ -9,8 +9,8 @@ class ChatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool hasUnread = hero.title == 'محمد '; // مثال على غير مقروء
-    final String lastTime = '09:41 PM'; // وقت وهمي
+    final bool hasUnread = hero.title == 'محمد ';
+    final String lastTime = '09:41 PM';
 
     return ListTile(
       onTap: null,

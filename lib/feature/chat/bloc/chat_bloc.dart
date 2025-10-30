@@ -32,13 +32,16 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         final byPeer = <String, Map<String, dynamic>>{};
         for (final m in privateChats) {
           final s = m['sender_id'], r = m['receiver_id'];
+          if (s == null || r == null) continue;
           final iAmSender = s['id'] == userId;
           final peer = iAmSender ? r : s;
+          if (peer == null) continue;
           final pid = peer['id'].toString();
 
           byPeer.putIfAbsent(
             pid,
             () => {
+              'type': 'private',
               'peerId': pid,
               'peerUsername': peer['username'] ?? 'بدون اسم',
               'peerAvatarUrl': peer['avatar_url'],
@@ -50,14 +53,14 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         final conversations = byPeer.values.toList();
 
         final groupMemberships = await _supabase
-          .from('group_members')
-          .select('*, groups(*)')
-          .eq('user_id', userId);
+            .from('group_members')
+            .select('*, groups(*)')
+            .eq('user_id', userId);
 
         final List<Map<String, dynamic>> groupEntries = [];
         for (final membership in groupMemberships) {
           final group = membership['groups'];
-          if (group == null) continue;
+          if (group == null || group['id'] == null) continue;
 
           final recentMsgs = await _supabase
               .from('messages')
@@ -69,11 +72,14 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           groupEntries.add({
             'type': 'group',
             'groupId': group['id'],
-            'groupName': group['name'],
-            'groupAvatarUrl': null, // set to real avatar if you have it
-            'lastContent': recent?['content'] ?? 'No messages yet',
+            'groupName': group['name'] ?? 'مجموعة بدون اسم',
+            'groupAvatarUrl': null,
+            'lastContent': recent?['content'] ?? 'لا يوجد رسائل',
             'lastCreatedAt': recent?['created_at'] ?? group['created_at'],
-            'lastSender': (recent != null && recent['sender_id'] is Map && recent['sender_id']['username'] != null)
+            'lastSender':
+                (recent != null &&
+                    recent['sender_id'] is Map &&
+                    recent['sender_id']['username'] != null)
                 ? recent['sender_id']['username']
                 : '',
           });
@@ -89,8 +95,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         .from('messages')
         .stream(primaryKey: ['id'])
         .listen((_) {
-      add(LoadChatsEvent());
-    });
+          add(LoadChatsEvent());
+        });
     final userId = _supabase.auth.currentUser?.id;
     if (userId != null) {
       _groupsSubscription = _supabase
@@ -98,8 +104,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           .stream(primaryKey: ['id'])
           .eq('user_id', userId)
           .listen((_) {
-        add(LoadChatsEvent());
-      });
+            add(LoadChatsEvent());
+          });
     }
   }
 
@@ -111,19 +117,17 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   }
 
   Future<void> createGroup(String groupName, List<String> userIds) async {
-    final createdGroups = await _supabase
-        .from('groups')
-        .insert({'name': groupName})
-        .select();
+    final createdGroups = await _supabase.from('groups').insert({
+      'name': groupName,
+    }).select();
     if (createdGroups == null || createdGroups.isEmpty) {
       throw Exception('Failed to create group');
     }
     final groupId = createdGroups.first['id'] as String;
 
-    final memberInserts = userIds.map((uid) => {
-      'group_id': groupId,
-      'user_id': uid,
-    }).toList();
+    final memberInserts = userIds
+        .map((uid) => {'group_id': groupId, 'user_id': uid})
+        .toList();
     await _supabase.from('group_members').insert(memberInserts);
   }
 }

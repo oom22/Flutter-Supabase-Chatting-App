@@ -5,6 +5,7 @@ import 'package:sao/feature/chat/screens/home_screen/widgets/helper_functions.da
 import 'package:sao/feature/chat/screens/conversation_screen.dart';
 import 'package:sao/feature/chat/screens/group_chat_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:sao/feature/auth/screens/login_in_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,15 +22,24 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   ];
 
   List<Map<String, dynamic>> filterChats(List<dynamic> chats) {
+    final validChats = chats.where((c) => c != null && c is Map<String, dynamic>).map((c) => c as Map<String, dynamic>).toList();
     if (selectedTab == 1)
-      return chats.where((c) => c is Map && c['type'] != 'group').map((c) => c as Map<String, dynamic>).toList();
+      return validChats.where((c) => c['type'] != 'group').toList();
     if (selectedTab == 2)
-      return chats.where((c) => c is Map && c['type'] == 'group').map((c) => c as Map<String, dynamic>).toList();
-    return chats.map((c) => c as Map<String, dynamic>).toList();
+      return validChats.where((c) => c['type'] == 'group').toList();
+    return validChats;
   }
 
   @override
   Widget build(BuildContext context) {
+    final currentUser = Supabase.instance.client.auth.currentUser;
+    if (currentUser == null) {
+      Future.microtask(() {
+        Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => LoginInScreen()));
+      });
+      return const SizedBox();
+    }
     return BlocProvider(
       create: (context) {
         final bloc = ChatBloc();
@@ -80,25 +90,17 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     return ListView.builder(
                       itemCount: displayedChats.length,
                       itemBuilder: (context, index) {
-                        final chat = displayedChats[index] as Map<String, dynamic>;
-                        final bool isGroup =
-                            (chat['type'] == 'group') ||
-                            (chat['peerId'] == null && chat['groupId'] != null);
-                        final String id = isGroup
-                            ? (chat['id'] ?? chat['groupId'] ?? '').toString()
-                            : (chat['id'] ?? chat['peerId'] ?? '').toString();
+                        final chat = displayedChats[index];
+                        if (chat == null) return const SizedBox();
+                        final bool isGroup = (chat['type'] == 'group') || (chat['peerId'] == null && chat['groupId'] != null);
+                        final String id = (chat['id'] ?? chat['peerId'] ?? chat['groupId'] ?? '').toString();
                         final String name = isGroup
                             ? (chat['name'] ?? chat['groupName'] ?? 'مجموعة بدون اسم').toString()
                             : (chat['name'] ?? chat['peerUsername'] ?? 'بدون اسم').toString();
-                        final String? avatarUrl =
-                            (isGroup
-                                    ? (chat['avatarUrl'] ?? chat['groupAvatarUrl'])
-                                    : (chat['avatarUrl'] ?? chat['peerAvatarUrl']))
-                                as String?;
+                        final String? avatarUrl = (isGroup ? (chat['avatarUrl'] ?? chat['groupAvatarUrl']) : (chat['avatarUrl'] ?? chat['peerAvatarUrl'])) as String?;
                         final String lastContent = (chat['lastContent'] ?? '').toString();
                         final DateTime t = DateTime.tryParse((chat['lastCreatedAt'] ?? '').toString()) ?? DateTime.now();
-                        final String time =
-                            '${(t.hour % 12 == 0 ? 12 : t.hour % 12).toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')} ${t.hour >= 12 ? 'PM' : 'AM'}';
+                        final String time = '${(t.hour % 12 == 0 ? 12 : t.hour % 12).toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')} ${t.hour >= 12 ? 'PM' : 'AM'}';
                         return ListTile(
                           leading: CircleAvatar(
                             backgroundImage: (avatarUrl != null && avatarUrl.isNotEmpty)

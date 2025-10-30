@@ -4,7 +4,7 @@ part 'group_members_model.mapper.dart';
 
 @MappableClass()
 class GroupMembers with GroupMembersMappable {
-  final String id; //uuid
+  final String id;
   final String group_id;
   final String user_id;
 
