@@ -41,7 +41,7 @@ class LoginInScreen extends StatelessWidget {
                           Icon(
                             Icons.chat_bubble_outline,
                             size: 80,
-                            color: Colors.blue,
+                            color: Colors.green[600],
                           ),
                           SizedBox(height: 20),
 
@@ -132,7 +132,10 @@ class LoginInScreen extends StatelessWidget {
                                         )
                                       : Text(
                                           'تسجيل الدخول',
-                                          style: TextStyle(fontSize: 18),
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            color: Colors.black,
+                                          ),
                                         ),
                                 ),
                               );
@@ -153,7 +156,10 @@ class LoginInScreen extends StatelessWidget {
                                     ),
                                   );
                                 },
-                                child: Text('إنشاء حساب'),
+                                child: Text(
+                                  'إنشاء حساب',
+                                  style: TextStyle(color: Colors.green[800]),
+                                ),
                               ),
                             ],
                           ),

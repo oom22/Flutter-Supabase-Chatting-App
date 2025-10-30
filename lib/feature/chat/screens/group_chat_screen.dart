@@ -64,10 +64,14 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
         title: Row(
           children: [
             CircleAvatar(
-              backgroundImage: (widget.groupAvatarUrl != null && widget.groupAvatarUrl!.isNotEmpty)
+              backgroundImage:
+                  (widget.groupAvatarUrl != null &&
+                      widget.groupAvatarUrl!.isNotEmpty)
                   ? NetworkImage(widget.groupAvatarUrl!)
                   : null,
-              child: (widget.groupAvatarUrl == null || widget.groupAvatarUrl!.isEmpty)
+              child:
+                  (widget.groupAvatarUrl == null ||
+                      widget.groupAvatarUrl!.isEmpty)
                   ? const Icon(Icons.groups)
                   : null,
             ),
@@ -91,21 +95,32 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                     if (!snap.hasData) {
                       return const Center(child: CircularProgressIndicator());
                     }
-                    final messages = List<Map<String, dynamic>>.from(snap.data!).toList()
-                      ..sort((a, b) => DateTime.parse(a['created_at']).compareTo(DateTime.parse(b['created_at'])));
+                    final messages =
+                        List<Map<String, dynamic>>.from(snap.data!).toList()
+                          ..sort(
+                            (a, b) => DateTime.parse(
+                              a['created_at'],
+                            ).compareTo(DateTime.parse(b['created_at'])),
+                          );
 
                     return ListView.builder(
-                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal: 12,
+                      ),
                       itemCount: messages.length,
                       itemBuilder: (context, i) {
                         final m = messages[i];
                         final senderObj = m['sender_id'];
                         String senderId = '';
                         String username = '';
-                        if (senderObj != null && senderObj is Map && senderObj['id'] != null) {
+                        if (senderObj != null &&
+                            senderObj is Map &&
+                            senderObj['id'] != null) {
                           senderId = senderObj['id'] as String;
                           username = '';
-                          if (senderObj['username'] != null && senderObj['username'] is String) {
+                          if (senderObj['username'] != null &&
+                              senderObj['username'] is String) {
                             username = senderObj['username'];
                           }
                         } else if (senderObj != null && senderObj is String) {
@@ -116,19 +131,33 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                           username = '';
                         }
                         final bool isMe = senderId == _myId;
-                        final dt = DateTime.tryParse(m['created_at']?.toString() ?? '') ?? DateTime.now();
+                        final dt =
+                            DateTime.tryParse(
+                              m['created_at']?.toString() ?? '',
+                            ) ??
+                            DateTime.now();
                         final h = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-                        final time = '${h.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')} ${dt.hour >= 12 ? 'PM' : 'AM'}';
+                        final time =
+                            '${h.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')} ${dt.hour >= 12 ? 'PM' : 'AM'}';
 
                         return Align(
-                          alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+                          alignment: isMe
+                              ? Alignment.centerRight
+                              : Alignment.centerLeft,
                           child: ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.7),
+                            constraints: BoxConstraints(
+                              maxWidth: MediaQuery.of(context).size.width * 0.7,
+                            ),
                             child: Container(
                               margin: const EdgeInsets.symmetric(vertical: 4),
-                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8,
+                                horizontal: 12,
+                              ),
                               decoration: BoxDecoration(
-                                color: isMe ? Colors.blue : const Color(0xFFEFEFEF),
+                                color: isMe
+                                    ? Colors.green[600]
+                                    : const Color(0xFFEFEFEF),
                                 borderRadius: BorderRadius.only(
                                   topLeft: const Radius.circular(12),
                                   topRight: const Radius.circular(12),
@@ -137,22 +166,36 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                                 ),
                               ),
                               child: Column(
-                                crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                                crossAxisAlignment: isMe
+                                    ? CrossAxisAlignment.end
+                                    : CrossAxisAlignment.start,
                                 children: [
                                   if (!isMe)
                                     Text(
                                       username,
-                                      style: TextStyle(fontSize: 12, color: Colors.green[800], fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.green[800],
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   Text(
                                     m['content'] ?? '',
-                                    style: TextStyle(color: isMe ? Colors.white : Colors.black87),
+                                    style: TextStyle(
+                                      color: isMe
+                                          ? Colors.white
+                                          : Colors.black87,
+                                    ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     time,
                                     style: TextStyle(
-                                      fontSize: 11, color: isMe ? Colors.white70 : Colors.black45),
+                                      fontSize: 11,
+                                      color: isMe
+                                          ? Colors.white70
+                                          : Colors.black45,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -206,7 +249,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                       });
                     },
                     icon: const Icon(Icons.send),
-                    color: Colors.blue,
+                    color: Colors.green[600],
                   ),
                 ],
               ),

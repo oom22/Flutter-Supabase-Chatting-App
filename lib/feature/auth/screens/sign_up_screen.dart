@@ -47,10 +47,10 @@ class SignUpScreen extends StatelessWidget {
                             Icon(
                               Icons.chat_bubble_outline,
                               size: 80,
-                              color: Colors.blue,
+                              color: Colors.green[600],
                             ),
                             SizedBox(height: 20),
-                        
+
                             Text(
                               'إنشاء حساب جديد',
                               style: TextStyle(
@@ -59,7 +59,7 @@ class SignUpScreen extends StatelessWidget {
                               ),
                             ),
                             SizedBox(height: 40),
-                        
+
                             BlocBuilder<AuthBloc, AuthState>(
                               builder: (context, state) {
                                 final bloc = context.read<AuthBloc>();
@@ -85,7 +85,7 @@ class SignUpScreen extends StatelessWidget {
                               },
                             ),
                             SizedBox(height: 16),
-                        
+
                             BlocBuilder<AuthBloc, AuthState>(
                               builder: (context, state) {
                                 final bloc = context.read<AuthBloc>();
@@ -112,7 +112,7 @@ class SignUpScreen extends StatelessWidget {
                               },
                             ),
                             SizedBox(height: 16),
-                        
+
                             BlocBuilder<AuthBloc, AuthState>(
                               builder: (context, state) {
                                 final bloc = context.read<AuthBloc>();
@@ -139,19 +139,23 @@ class SignUpScreen extends StatelessWidget {
                               },
                             ),
                             SizedBox(height: 32),
-                        
+
                             BlocBuilder<AuthBloc, AuthState>(
                               builder: (context, state) {
                                 return SizedBox(
                                   width: double.infinity,
                                   child: ElevatedButton(
-                                    onPressed: state is AuthInitial || state is AuthError
+                                    onPressed:
+                                        state is AuthInitial ||
+                                            state is AuthError
                                         ? () {
                                             bloc.add(trySignUp());
                                           }
                                         : null,
                                     style: ElevatedButton.styleFrom(
-                                      padding: EdgeInsets.symmetric(vertical: 16),
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 16,
+                                      ),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(12),
                                       ),
@@ -166,14 +170,17 @@ class SignUpScreen extends StatelessWidget {
                                           )
                                         : Text(
                                             'إنشاء حساب',
-                                            style: TextStyle(fontSize: 18),
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              color: Colors.black,
+                                            ),
                                           ),
                                   ),
                                 );
                               },
                             ),
                             SizedBox(height: 16),
-                        
+
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -187,7 +194,10 @@ class SignUpScreen extends StatelessWidget {
                                       ),
                                     );
                                   },
-                                  child: Text('تسجيل الدخول'),
+                                  child: Text(
+                                    'تسجيل الدخول',
+                                    style: TextStyle(color: Colors.green[800]),
+                                  ),
                                 ),
                               ],
                             ),

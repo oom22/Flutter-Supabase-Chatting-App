@@ -122,7 +122,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             horizontal: 12,
                           ),
                           decoration: BoxDecoration(
-                            color: isMe ? Colors.blue : const Color(0xFFEFEFEF),
+                            color: isMe
+                                ? Colors.green[600]
+                                : const Color(0xFFEFEFEF),
                             borderRadius: BorderRadius.only(
                               topLeft: const Radius.circular(12),
                               topRight: const Radius.circular(12),
@@ -136,7 +138,6 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 : CrossAxisAlignment.start,
                             children: [
                               InkWell(
-                               
                                 onLongPress: (isMe && !isDeleted)
                                     ? () async {
                                         final action =
@@ -202,9 +203,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                                   'deleted_for_all': true,
                                                 })
                                                 .eq('id', m['id']);
-                                            if (mounted)
-                                              setState(() {
-                                              });
+                                            if (mounted) setState(() {});
                                           } catch (e) {
                                             if (!mounted) return;
                                             ScaffoldMessenger.of(
@@ -366,7 +365,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                       });
                     },
                     icon: const Icon(Icons.send),
-                    color: Colors.blue,
+                    color: Colors.green[600],
                   ),
                 ],
               ),
