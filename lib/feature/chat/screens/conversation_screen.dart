@@ -136,27 +136,161 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 : CrossAxisAlignment.start,
                             children: [
                               InkWell(
+                               
                                 onLongPress: (isMe && !isDeleted)
                                     ? () async {
-                                        try {
-                                          await _supabase
-                                              .from('messages')
-                                              .update({'deleted_for_all': true})
-                                              .eq('id', m['id']);
-                                          setState(
-                                            () => m['deleted_for_all'] = true,
-                                          );
-                                        } catch (e) {
-                                          if (!mounted) return;
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                'Failed to delete: $e',
+                                        final action =
+                                            await showModalBottomSheet<String>(
+                                              context: context,
+                                              shape:
+                                                  const RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.vertical(
+                                                          top: Radius.circular(
+                                                            16,
+                                                          ),
+                                                        ),
+                                                  ),
+                                              builder: (_) {
+                                                return SafeArea(
+                                                  child: Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      ListTile(
+                                                        leading: const Icon(
+                                                          Icons.edit_outlined,
+                                                        ),
+                                                        title: const Text(
+                                                          'تعديل الرسالة',
+                                                        ),
+                                                        onTap: () =>
+                                                            Navigator.pop(
+                                                              context,
+                                                              'edit',
+                                                            ),
+                                                      ),
+                                                      ListTile(
+                                                        leading: const Icon(
+                                                          Icons.delete_outline,
+                                                          color: Colors.red,
+                                                        ),
+                                                        title: const Text(
+                                                          'حذف للجميع',
+                                                          style: TextStyle(
+                                                            color: Colors.red,
+                                                          ),
+                                                        ),
+                                                        onTap: () =>
+                                                            Navigator.pop(
+                                                              context,
+                                                              'delete',
+                                                            ),
+                                                      ),
+                                                      const SizedBox(height: 4),
+                                                    ],
+                                                  ),
+                                                );
+                                              },
+                                            );
+
+                                        if (action == 'delete') {
+                                          try {
+                                            await _supabase
+                                                .from('messages')
+                                                .update({
+                                                  'deleted_for_all': true,
+                                                })
+                                                .eq('id', m['id']);
+                                            if (mounted)
+                                              setState(() {
+                                              });
+                                          } catch (e) {
+                                            if (!mounted) return;
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  'Failed to delete: $e',
+                                                ),
                                               ),
+                                            );
+                                          }
+                                        } else if (action == 'edit') {
+                                          final controller =
+                                              TextEditingController(
+                                                text: (m['content'] ?? '')
+                                                    .toString(),
+                                              );
+                                          final String?
+                                          newText = await showDialog<String>(
+                                            context: context,
+                                            builder: (_) => AlertDialog(
+                                              title: const Text(
+                                                'تعديل الرسالة',
+                                              ),
+                                              content: TextField(
+                                                controller: controller,
+                                                autofocus: true,
+                                                maxLines: null,
+                                                textInputAction:
+                                                    TextInputAction.done,
+                                                onSubmitted: (v) =>
+                                                    Navigator.of(
+                                                      context,
+                                                    ).pop(v.trim()),
+                                                decoration:
+                                                    const InputDecoration(
+                                                      hintText:
+                                                          'اكتب النص الجديد...',
+                                                      border:
+                                                          OutlineInputBorder(),
+                                                      isDense: true,
+                                                    ),
+                                              ),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () => Navigator.of(
+                                                    context,
+                                                  ).pop(null),
+                                                  child: const Text('إلغاء'),
+                                                ),
+                                                TextButton(
+                                                  onPressed: () => Navigator.of(
+                                                    context,
+                                                  ).pop(controller.text.trim()),
+                                                  child: const Text('حفظ'),
+                                                ),
+                                              ],
                                             ),
                                           );
+
+                                          if (newText != null &&
+                                              newText.isNotEmpty &&
+                                              newText != m['content']) {
+                                            try {
+                                              await _supabase
+                                                  .from('messages')
+                                                  .update({'content': newText})
+                                                  .eq('id', m['id']);
+                                              if (mounted)
+                                                setState(
+                                                  () => m['content'] = newText,
+                                                );
+                                            } catch (e) {
+                                              if (!mounted) return;
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    'Failed to edit: $e',
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          }
                                         }
                                       }
                                     : null,
