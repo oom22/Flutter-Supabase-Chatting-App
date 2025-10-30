@@ -22,7 +22,6 @@ class HomeScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             buildSearchBar(),
-            buildFilterTabs(),
             const Divider(height: 1),
             Expanded(
               child: BlocBuilder<ChatBloc, ChatState>(
@@ -43,12 +42,10 @@ class HomeScreen extends StatelessWidget {
                       itemBuilder: (context, index) {
                         final chat = state.chats[index] as Map<String, dynamic>;
 
-                        // Detect type (works with current DM shape + groups if provided)
                         final bool isGroup =
                             (chat['type'] == 'group') ||
                             (chat['peerId'] == null && chat['groupId'] != null);
 
-                        // Unified fields
                         final String id = isGroup
                             ? (chat['id'] ?? chat['groupId'] ?? '').toString()
                             : (chat['id'] ?? chat['peerId'] ?? '').toString();

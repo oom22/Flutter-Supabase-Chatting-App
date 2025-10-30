@@ -21,12 +21,12 @@ PreferredSizeWidget buildAppBar(BuildContext context) {
       ),
       textDirection: TextDirection.rtl,
     ),
-    actions: [
-      IconButton(
-        icon: const Icon(Icons.camera_alt_outlined, color: Colors.black),
-        onPressed: () {},
-      ),
-    ],
+    // actions: [
+    //   IconButton(
+    //     icon: const Icon(Icons.camera_alt_outlined, color: Colors.black),
+    //     onPressed: () {},
+    //   ),
+    // ],
   );
 }
 
